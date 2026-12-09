@@ -1,1 +1,974 @@
-Hello word
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DATA SCOUT: Misi Pencari Bakat — Dibuat oleh Davin Sabian</title>
+<meta name="description" content="Game edukasi Matematika Wajib Kelas XII – Statistika: rata-rata, kestabilan data, dan angka ekstrem. Dibuat oleh Davin Sabian.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f6fb; --ink:#0f172a; --muted:#64748b; --card:#ffffff; --line:#e5eaf2;
+  --brand:#4f46e5; --brand-2:#0891b2; --amber:#f59e0b; --good:#16a34a; --bad:#dc2626; --mid:#d97706;
+  --shadow:0 12px 32px -14px rgba(15,23,42,.22); --r:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;-webkit-text-size-adjust:100%}
+h1,h2,h3,h4,h5{line-height:1.25;margin:0}
+p{margin:0 0 .7em}
+a{color:var(--brand)}
+button{font-family:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+.muted{color:var(--muted)}
+.red{color:var(--bad)}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;font-weight:700;font-size:15px;padding:12px 20px;border-radius:14px;text-decoration:none;transition:transform .15s,box-shadow .15s,background .15s,opacity .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+.btn:focus-visible,.bar:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
+.btn.primary{background:linear-gradient(135deg,var(--brand),#7c3aed);color:#fff;box-shadow:0 10px 22px -10px rgba(79,70,229,.8)}
+.btn.teal{background:linear-gradient(135deg,var(--brand-2),#14b8a6);color:#fff;box-shadow:0 10px 22px -10px rgba(8,145,178,.8)}
+.btn.ghost{background:#eef2ff;color:var(--brand)}
+.btn.ghost-light{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28)}
+.btn.small{padding:9px 13px;font-size:13.5px;border-radius:12px}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+
+/* ===== Mini HUD (muncul saat scroll) ===== */
+.hud{position:fixed;top:0;left:0;right:0;z-index:50;transform:translateY(-110%);transition:transform .3s;background:rgba(255,255,255,.93);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hud.show{transform:none}
+.hud-in{max-width:1100px;margin:0 auto;padding:8px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hud .brand{font-weight:800;letter-spacing:.05em;font-size:14px;white-space:nowrap}
+.hud .mid{font-size:13px;color:var(--muted);font-weight:600;white-space:nowrap}
+.hud .sc{font-weight:800;font-size:14px;white-space:nowrap}
+.hud-bar{height:3px;background:var(--line)}
+.hud-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand-2));transition:width .4s}
+
+/* ===== Hero ===== */
+.hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(135deg,#0b1224 0%,#312e81 55%,#0e7490 100%);padding:44px 0 56px}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;filter:blur(60px);opacity:.45;pointer-events:none}
+.hero::before{width:340px;height:340px;background:#6366f1;top:-120px;right:-60px}
+.hero::after{width:300px;height:300px;background:#06b6d4;bottom:-140px;left:-80px}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.3fr .8fr;gap:32px;align-items:center}
+.logo-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.radar{width:46px;height:46px;flex:none}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:6px 14px;border-radius:999px}
+.chip-light{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)}
+.hero h1{font-size:clamp(34px,6vw,58px);font-weight:800;letter-spacing:-.01em}
+.hero h1 span{display:block;background:linear-gradient(90deg,#fde68a,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.credit{margin:12px 0 4px;font-size:16px;color:#c7d2fe}
+.credit b{color:#fff}
+.lead{max-width:560px;color:#e0e7ff;font-size:16.5px;margin-top:10px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.quick a{color:#c7d2fe;text-decoration:none;font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.08)}
+.quick a:hover{background:rgba(255,255,255,.18);color:#fff}
+.status-card{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:22px;padding:20px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.status-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:14px}
+.status-top small{color:#c7d2fe;font-weight:600;font-size:12.5px;letter-spacing:.04em;text-transform:uppercase}
+.score-num{font-size:44px;font-weight:800;line-height:1;display:block}
+.score-num span{font-size:17px;font-weight:600;color:#c7d2fe}
+.score-num.bump{animation:bump .5s ease}
+.phase{font-size:13px;font-weight:700;background:rgba(255,255,255,.16);padding:6px 12px;border-radius:999px;white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.step{text-align:center;border-radius:14px;padding:9px 4px;background:rgba(255,255,255,.08);border:1px solid transparent;transition:.3s}
+.step span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font-weight:800;font-size:13px;background:rgba(255,255,255,.18)}
+.step small{display:block;font-size:11.5px;margin-top:3px;color:#c7d2fe;font-weight:600}
+.step.now{border-color:#fde68a;background:rgba(253,230,138,.14)}
+.step.now span{background:#fbbf24;color:#422006}
+.step.done span{background:#22c55e;color:#fff}
+.pbar{height:9px;border-radius:99px;background:rgba(255,255,255,.16);margin-top:14px;overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#fde68a,#67e8f9);transition:width .5s}
+.pnote{font-size:12.5px;color:#c7d2fe;margin:8px 0 0}
+
+/* ===== Section ===== */
+section.block{padding:60px 0 6px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);background:#e0e7ff;padding:5px 12px;border-radius:999px}
+.sec-head{margin-bottom:22px}
+.sec-head h2{font-size:clamp(24px,3.6vw,34px);font-weight:800;margin-top:10px}
+.sec-head p{color:var(--muted);max-width:720px;margin-top:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:22px}
+.grid-auto{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
+
+/* ===== Tujuan ===== */
+.goals{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.goal{display:flex;gap:12px;align-items:flex-start;background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.goal b.n{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,var(--brand),#7c3aed);color:#fff;font-size:14px}
+.goal p{margin:0;font-size:14.5px}
+
+/* ===== Concept cards ===== */
+.concept{position:relative;overflow:hidden;padding-top:26px}
+.concept::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--c,var(--brand))}
+.concept .ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:var(--cs,#e0e7ff);margin-bottom:10px}
+.concept h3{font-size:20px;margin-bottom:6px}
+.formula{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px;background:#0f172a;color:#e2e8f0;padding:10px 12px;border-radius:12px;margin:10px 0;overflow-x:auto}
+.tip{font-size:14px;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:9px 12px;color:#78350f}
+.concept ul{margin:6px 0 10px;padding-left:20px;font-size:14.5px}
+.concept li{margin:3px 0}
+.check3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.check3 div{background:linear-gradient(135deg,#eef2ff,#ecfeff);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.check3 b{display:block;font-size:15px}
+.check3 span{font-size:13px;color:var(--muted)}
+
+/* ===== Lab ===== */
+.lab-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:22px;align-items:center;margin-top:12px}
+input[type=range]{width:100%;accent-color:var(--brand);height:28px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.tile{border-radius:14px;padding:12px;text-align:center;border:1px solid var(--line);background:#f8fafc}
+.tile small{display:block;font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.tile b{font-size:26px}
+.tile.m1 b{color:#b45309}.tile.m2 b{color:#0e7490}
+.callout{background:#eef2ff;border-left:5px solid var(--brand);padding:11px 14px;border-radius:10px;font-size:14.5px}
+
+/* ===== Chart ===== */
+.chart-wrap{margin:8px 0 4px}
+.chart-wrap svg{display:block;width:100%;height:auto;overflow:visible}
+.grid{stroke:#e5eaf2;stroke-width:1}
+.tick{font-size:10.5px;fill:#94a3b8;font-weight:600}
+.xl{font-size:10.5px;fill:#64748b;font-weight:700}
+.val{font-size:11px;fill:#334155;font-weight:700}
+.val.out{fill:var(--bad)}
+.bar{fill:url(#gBar);cursor:pointer;transition:filter .15s,opacity .15s}
+.bar.out{fill:url(#gOut)}
+.bar:hover,.bar.active{filter:brightness(1.12) drop-shadow(0 3px 5px rgba(79,70,229,.45))}
+.mline{stroke:#f59e0b;stroke-width:2.2;stroke-dasharray:6 4}
+.mdline{stroke:#0891b2;stroke-width:2.2}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px;min-height:18px}
+.lg{display:inline-flex;align-items:center;gap:6px}
+.ln{display:inline-block;width:22px;height:0;border-top:3px dashed #f59e0b}
+.ln.med{border-top:3px solid #0891b2}
+.dot{width:10px;height:10px;border-radius:3px;background:var(--bad);display:inline-block}
+.readout{font-size:13px;background:#f1f5f9;border-radius:10px;padding:6px 10px;margin-top:6px;color:#475569;min-height:32px}
+
+/* ===== Candidate card ===== */
+.cands{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px;margin-top:16px}
+.cand{position:relative;background:#fff;border:2px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);transition:transform .2s,border-color .2s,opacity .3s;display:flex;flex-direction:column}
+.cand:not(.dim):hover{transform:translateY(-3px)}
+.cand.chosen{border-color:var(--brand);box-shadow:0 0 0 4px #c7d2fe,var(--shadow)}
+.cand.best:not(.chosen){border-color:#86efac}
+.cand.dim{opacity:.86}
+.cand-head{display:flex;align-items:center;gap:12px}
+.cand-head h4{font-size:18px}
+.cand-head p{margin:0;font-size:13px;color:var(--muted)}
+.avatar{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:21px;flex:none}
+.badge{position:absolute;top:-12px;right:14px;font-weight:800;font-size:13px;padding:5px 12px;border-radius:999px;color:#fff;box-shadow:0 6px 14px -6px rgba(0,0,0,.4)}
+.badge.good{background:var(--good)}.badge.mid{background:var(--mid)}.badge.bad{background:var(--bad)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0;animation:fadeUp .35s ease}
+.stats div{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.stats .full{grid-column:1/-1}
+.stats dt{font-size:11.5px;color:var(--muted);font-weight:700}
+.stats dd{margin:0;font-weight:800;font-size:15.5px}
+.stats-hint{font-size:13px;color:var(--muted);background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:9px 11px;margin-top:10px}
+.cand-actions{display:flex;gap:8px;margin-top:auto;padding-top:14px;flex-wrap:wrap}
+.cand-actions .btn{flex:1 1 120px}
+
+/* ===== Stage / coach ===== */
+.stage-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pill{background:linear-gradient(135deg,var(--brand),#7c3aed);color:#fff;font-weight:800;font-size:13px;padding:5px 13px;border-radius:999px}
+.stage-head h3{font-size:22px}
+.coach{display:flex;gap:14px;margin-top:16px;align-items:flex-start}
+.coach-av{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#fde68a,#fb923c);display:grid;place-items:center;font-size:28px;flex:none;box-shadow:var(--shadow)}
+.bubble{position:relative;background:#fff;border:1px solid var(--line);border-radius:6px 20px 20px 20px;padding:14px 18px;box-shadow:var(--shadow);flex:1}
+.bubble b.nm{color:var(--brand)}
+.bubble .task{margin:8px 0 0;background:#eef2ff;border-radius:12px;padding:9px 12px;font-weight:700;font-size:14.5px}
+.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.toolbar .hint{font-size:13.5px;color:var(--muted)}
+.feedback{margin-top:22px;border-radius:var(--r);padding:20px 22px;background:#fff;border:1px solid var(--line);border-left-width:8px;box-shadow:var(--shadow);animation:fadeUp .45s ease}
+.feedback.good{border-left-color:var(--good);background:linear-gradient(90deg,#f0fdf4,#fff 40%)}
+.feedback.mid{border-left-color:var(--mid);background:linear-gradient(90deg,#fffbeb,#fff 40%)}
+.feedback.bad{border-left-color:var(--bad);background:linear-gradient(90deg,#fef2f2,#fff 40%)}
+.feedback h4{font-size:20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.feedback .pts{font-size:13px;color:#fff;border-radius:999px;padding:3px 12px}
+.feedback.good .pts{background:var(--good)}.feedback.mid .pts{background:var(--mid)}.feedback.bad .pts{background:var(--bad)}
+.lesson{background:#0f172a;color:#e2e8f0;border-radius:14px;padding:12px 16px;margin:12px 0 14px;font-size:14.5px}
+.lesson b{color:#fde68a}
+.arena-intro{text-align:center;padding:34px 22px}
+.arena-intro h3{font-size:26px;margin-bottom:8px}
+.babak-chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0 22px}
+.babak-chips span{background:#eef2ff;color:#3730a3;font-weight:700;font-size:13.5px;padding:8px 14px;border-radius:12px}
+
+/* ===== Tutorial ===== */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tsteps{margin-top:22px;display:grid;gap:12px}
+.tstep{display:flex;gap:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;transition:.3s}
+.tstep.locked{opacity:.55;background:#f1f5f9}
+.tstep.open{box-shadow:var(--shadow);border-color:#c7d2fe;animation:fadeUp .4s ease}
+.tnum{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-weight:800;background:#e2e8f0;color:#475569}
+.tstep.open .tnum{background:linear-gradient(135deg,var(--brand),#7c3aed);color:#fff}
+.tstep h4{font-size:16.5px;margin-bottom:4px}
+.tbody{font-size:14.5px}
+.calc{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px}
+.calc p{margin:3px 0}
+.calc h5{font-size:14.5px;margin-bottom:4px;color:var(--brand)}
+.tactions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+
+/* ===== Refleksi ===== */
+.lock-card{text-align:center;padding:34px 22px;border:2px dashed #cbd5e1;border-radius:var(--r);background:#f8fafc;color:var(--muted)}
+.lock-card .big{font-size:38px}
+.rq{margin-bottom:18px}
+.rq label{display:block;font-weight:700;margin-bottom:6px}
+.rq label span.q{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--brand);color:#fff;font-size:13px;margin-right:8px}
+textarea,input[type=text]{width:100%;font:inherit;font-size:15px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);resize:vertical}
+textarea{min-height:104px}
+textarea:focus,input[type=text]:focus{border-color:#818cf8;outline:none}
+.cnt{font-size:12px;color:var(--muted);text-align:right}
+.ractions{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ===== Ringkasan ===== */
+.final{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
+.ring{position:relative;width:170px;height:170px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .bg{stroke:#e2e8f0}
+.ring .fg{stroke:url(#gRing);transition:stroke-dashoffset 1.2s ease}
+.ring .mid{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .mid b{font-size:38px;line-height:1;display:block}
+.ring .mid span{font-size:12.5px;color:var(--muted);font-weight:700}
+.rank{font-size:clamp(24px,4vw,34px);font-weight:800}
+.recap{display:grid;gap:8px;margin:14px 0}
+.recap div{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px}
+.recap em{font-style:normal;font-weight:800;border-radius:999px;padding:2px 11px;color:#fff;font-size:13px;white-space:nowrap}
+.recap em.good{background:var(--good)}.recap em.mid{background:var(--mid)}.recap em.bad{background:var(--bad)}
+.keys{margin:10px 0 18px;padding-left:20px;font-size:14.5px}
+
+footer{margin-top:60px;background:#0b1224;color:#94a3b8;text-align:center;padding:28px 18px;font-size:14px}
+footer b{color:#fff}
+
+/* ===== Toast & confetti ===== */
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#0f172a;color:#fff;padding:12px 20px;border-radius:14px;font-weight:600;font-size:14.5px;opacity:0;pointer-events:none;transition:.3s;z-index:70;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60}
+#confetti i{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.fade-in{animation:fadeUp .5s ease}
+
+/* ===== Responsive ===== */
+@media (max-width:860px){
+  .hero-grid{grid-template-columns:1fr}
+  .final{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .lab-grid{grid-template-columns:1fr}
+}
+@media (max-width:680px){
+  .goals,.two,.check3{grid-template-columns:1fr}
+  .coach-av{width:44px;height:44px;font-size:22px}
+  .bubble{padding:12px 14px}
+  .hud .mid{display:none}
+  section.block{padding-top:46px}
+  .card{padding:18px}
+  .recap div{flex-direction:column;align-items:flex-start}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<!-- Definisi gradien SVG (dipakai semua grafik) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="gBar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#818cf8"/><stop offset="1" stop-color="#4f46e5"/></linearGradient>
+    <linearGradient id="gOut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f87171"/><stop offset="1" stop-color="#dc2626"/></linearGradient>
+    <linearGradient id="gRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#06b6d4"/></linearGradient>
+  </defs>
+</svg>
+
+<div class="hud" id="hud" aria-live="polite"></div>
+<div id="confetti" aria-hidden="true"></div>
+<div id="toast" role="status"></div>
+
+<!-- ================= 1. HEADER & IDENTITAS ================= -->
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="logo-row">
+        <svg class="radar" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="21" fill="none" stroke="#67e8f9" stroke-width="2"/>
+          <circle cx="24" cy="24" r="13" fill="none" stroke="#67e8f9" stroke-width="1.5" opacity=".7"/>
+          <circle cx="24" cy="24" r="5" fill="#fde68a"/>
+          <path d="M24 24 L40 12" stroke="#fde68a" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="36" cy="15" r="3" fill="#f87171"/>
+        </svg>
+        <span class="chip chip-light">Matematika Wajib Kelas XII – Statistika</span>
+      </div>
+      <h1>DATA SCOUT:<span>Misi Pencari Bakat</span></h1>
+      <p class="credit">Dibuat oleh <b>Davin Sabian</b></p>
+      <p class="lead">Selamat datang, Agen! Kamu baru dilantik jadi pencari bakat. Tugasmu: temukan pemain terbaik bukan cuma dari rata-ratanya, tapi dari cerita di balik datanya. Siap bikin keputusan yang cerdas?</p>
+      <div class="cta">
+        <button class="btn teal" data-action="startGame">🚀 Mulai Misi</button>
+        <a class="btn ghost-light" href="#materi">📘 Belajar Dulu</a>
+      </div>
+      <nav class="quick" aria-label="Navigasi cepat">
+        <a href="#materi">Buku Saku</a><a href="#tutorial">Tutorial</a><a href="#arena">Arena Misi</a><a href="#refleksi">Refleksi</a><a href="#ringkasan">Ringkasan</a>
+      </nav>
+    </div>
+    <aside class="status-card" id="statusCard" aria-label="Status agen"></aside>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ================= 2. TUJUAN & MATERI ================= -->
+<section class="block" id="materi">
+  <div class="sec-head">
+    <span class="eyebrow">📘 Buku Saku Agen</span>
+    <h2>Tujuan Belajar &amp; Konsep Inti</h2>
+    <p>Baca singkat dulu sebelum turun ke lapangan. Santai saja, semuanya dijelaskan dengan bahasa sehari-hari.</p>
+  </div>
+
+  <div class="card">
+    <h3>🎯 Setelah menyelesaikan misi ini, kamu bisa…</h3>
+    <div class="goals">
+      <div class="goal"><b class="n">1</b><p>Menjelaskan makna <b>rata-rata (mean)</b> dan menghitungnya dari sekumpulan data.</p></div>
+      <div class="goal"><b class="n">2</b><p>Membandingkan <b>kestabilan data</b> memakai rentang dan simpangan baku.</p></div>
+      <div class="goal"><b class="n">3</b><p>Mengenali <b>angka ekstrem (outlier)</b> dan memahami pengaruhnya pada rata-rata.</p></div>
+      <div class="goal"><b class="n">4</b><p>Mengambil <b>keputusan berbasis data</b> yang sesuai dengan kebutuhan situasi.</p></div>
+    </div>
+  </div>
+
+  <div class="grid-auto" style="margin-top:18px">
+    <article class="card concept" style="--c:#f59e0b;--cs:#fef3c7">
+      <div class="ico">⚖️</div>
+      <h3>1. Rata-rata (Mean)</h3>
+      <p>Bayangkan membagi rata semua permen ke semua teman: itulah rata-rata. Semua nilai "diratakan" jadi satu angka yang mewakili gambaran umum performa.</p>
+      <div class="formula">x̄ = (x₁ + x₂ + … + xₙ) ÷ n</div>
+      <p class="muted" style="font-size:14px">Contoh: 70, 72, 68 → (70+72+68) ÷ 3 = <b>70</b>.</p>
+      <div class="tip">💡 Rata-rata cuma cerita <i>seberapa tinggi</i>, bukan <i>seberapa konsisten</i>.</div>
+    </article>
+
+    <article class="card concept" style="--c:#4f46e5;--cs:#e0e7ff">
+      <div class="ico">📏</div>
+      <h3>2. Kestabilan &amp; Penyebaran</h3>
+      <p>Dua pemain bisa punya rata-rata sama, tapi yang satu selalu "lurus", yang satu naik-turun seperti roller coaster. Penyebaran data mengukur seberapa jauh data melebar dari rata-rata.</p>
+      <ul>
+        <li><b>Rentang</b> = nilai terbesar − terkecil (cepat, tapi kasar)</li>
+        <li><b>Ragam</b> = rata-rata kuadrat selisih ke x̄</li>
+        <li><b>Simpangan baku (s)</b> = akar dari ragam</li>
+      </ul>
+      <div class="formula">s = √[ Σ(xᵢ − x̄)² ÷ n ]</div>
+      <div class="tip">💡 Makin kecil s, makin stabil. Di kelas, data yang diberikan biasanya dianggap seluruh data, jadi dibagi n.</div>
+    </article>
+
+    <article class="card concept" style="--c:#dc2626;--cs:#fee2e2">
+      <div class="ico">🚨</div>
+      <h3>3. Angka Ekstrem (Outlier)</h3>
+      <p>Outlier adalah nilai yang jauh sekali dari kebanyakan data. Satu angka ekstrem bisa menyeret rata-rata naik atau turun, sehingga rata-rata jadi menipu.</p>
+      <ul>
+        <li><b>Median</b> (nilai tengah setelah diurutkan) jauh lebih tahan terhadap outlier</li>
+        <li>Curigai data kalau <b>rata-rata ≠ median</b> dengan selisih besar</li>
+        <li>Aturan cepat: tandai data di luar [Q₁ − 1,5·IQR , Q₃ + 1,5·IQR]</li>
+      </ul>
+      <div class="tip">💡 Jangan langsung dibuang! Tanya dulu: "Kenapa angkanya begini?"</div>
+    </article>
+  </div>
+
+  <div class="check3">
+    <div><b>① Cek rata-rata</b><span>Seberapa tinggi performanya?</span></div>
+    <div><b>② Cek penyebaran</b><span>Seberapa stabil? (rentang &amp; s)</span></div>
+    <div><b>③ Cek angka ekstrem</b><span>Adakah yang menipu rata-rata?</span></div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h3>🧪 Mini Lab: Geser &amp; Lihat Sendiri</h3>
+    <p class="muted" style="margin-top:4px">Lima nilai pertama tetap (8, 9, 8, 10, 9). Geser nilai ke-6 dan perhatikan siapa yang "kaget": rata-rata atau median?</p>
+    <div class="lab-grid">
+      <div>
+        <label for="labSlider" style="font-weight:700">Nilai ke-6 (D6): <b id="labVal">9</b></label>
+        <input type="range" id="labSlider" min="0" max="60" value="9">
+        <div class="tiles">
+          <div class="tile m1"><small>Rata-rata</small><b id="labMean">-</b></div>
+          <div class="tile m2"><small>Median</small><b id="labMed">-</b></div>
+        </div>
+        <div class="callout" id="labMsg"></div>
+      </div>
+      <div id="labChart"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 3. CONTOH KASUS (TUTORIAL) ================= -->
+<section class="block" id="tutorial">
+  <div class="sec-head">
+    <span class="eyebrow">🎓 Tutorial</span>
+    <h2>Contoh Kasus: Raka vs Sinta</h2>
+    <p>Dua kandidat, 5 laga, dan rata-rata yang sama persis. Buka langkah analisis satu per satu untuk melihat bagaimana seorang Data Scout berpikir.</p>
+  </div>
+  <div id="tutorialBody"></div>
+</section>
+
+<!-- ================= 4. ARENA ================= -->
+<section class="block" id="arena">
+  <div class="sec-head">
+    <span class="eyebrow">🎮 Arena Utama</span>
+    <h2>3 Babak Misi Pencari Bakat</h2>
+    <p>Dengarkan briefing Coach Arga, analisis datanya, lalu pilih kandidat. Setiap keputusan punya alasan, dan setiap alasan menambah poinmu.</p>
+  </div>
+  <div id="arenaBody"></div>
+</section>
+
+<!-- ================= 5. REFLEKSI ================= -->
+<section class="block" id="refleksi">
+  <div class="sec-head">
+    <span class="eyebrow">✍️ Refleksi Game</span>
+    <h2>Apa yang Kamu Pelajari?</h2>
+    <p>Tulis dengan kata-katamu sendiri. Tidak ada jawaban yang salah di sini, yang penting jujur dan berpikir.</p>
+  </div>
+  <div id="reflectLock" class="lock-card">
+    <div class="big">🔒</div>
+    <p><b>Refleksi terbuka setelah kamu menamatkan 3 babak misi.</b></p>
+    <button class="btn ghost" data-action="goArena">Ke Arena Misi</button>
+  </div>
+  <div id="reflectBody" class="card" hidden>
+    <div class="rq">
+      <label for="agentName">🪪 Nama Agen (opsional)</label>
+      <input type="text" id="agentName" maxlength="60" placeholder="Contoh: Agen Nadia">
+    </div>
+    <div class="rq">
+      <label for="r1"><span class="q">1</span>Dengan kata-katamu sendiri: mengapa dua pemain yang rata-ratanya sama belum tentu sama bagusnya? Beri contoh dari misi tadi.</label>
+      <textarea id="r1" data-count="c1" placeholder="Contoh: Pada Babak 1, Bima dan Citra sama-sama rata-rata 79, tetapi…"></textarea>
+      <div class="cnt" id="c1">0 karakter</div>
+    </div>
+    <div class="rq">
+      <label for="r2"><span class="q">2</span>Kapan kamu memilih kandidat yang stabil, dan kapan kamu berani memilih yang berpotensi "meledak"? Jelaskan alasanmu.</label>
+      <textarea id="r2" data-count="c2" placeholder="Pikirkan kembali dua skenario di Babak 2…"></textarea>
+      <div class="cnt" id="c2">0 karakter</div>
+    </div>
+    <div class="rq">
+      <label for="r3"><span class="q">3</span>Bagaimana angka ekstrem bisa membuat rata-rata menipu? Apa yang akan kamu lakukan kalau menemukannya pada data nyata (misalnya nilai ulangan, harga barang, atau durasi pemakaian HP)?</label>
+      <textarea id="r3" data-count="c3" placeholder="Ingat Oscar dan Putri di Babak 3…"></textarea>
+      <div class="cnt" id="c3">0 karakter</div>
+    </div>
+    <div class="ractions">
+      <button class="btn primary" data-action="copySummary">📋 Salin Ringkasan Jawaban</button>
+      <button class="btn teal" data-action="downloadSummary">⬇️ Unduh sebagai File Teks</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 6. RINGKASAN AKHIR ================= -->
+<section class="block" id="ringkasan">
+  <div class="sec-head">
+    <span class="eyebrow">🏆 Ringkasan Akhir</span>
+    <h2>Hasil Perjalananmu</h2>
+  </div>
+  <div id="summaryLock" class="lock-card">
+    <div class="big">🏅</div>
+    <p><b>Gelar agenmu akan muncul di sini setelah 3 babak selesai.</b></p>
+  </div>
+  <div id="summaryBody" class="card" hidden></div>
+</section>
+
+</main>
+
+<footer>
+  <p><b>DATA SCOUT: Misi Pencari Bakat</b></p>
+  <p>Dibuat oleh Davin Sabian · Matematika Wajib Kelas XII – Statistika</p>
+</footer>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= Utilitas ================= */
+const $ = (s,r=document)=>r.querySelector(s);
+const fmt = (n,d=1)=>Number(n).toLocaleString('id-ID',{maximumFractionDigits:d});
+const AV = [
+  'linear-gradient(135deg,#6366f1,#8b5cf6)',
+  'linear-gradient(135deg,#06b6d4,#14b8a6)',
+  'linear-gradient(135deg,#f59e0b,#ef4444)'
+];
+function go(id){ const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2600); }
+function confetti(n){
+  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box=$('#confetti'), colors=['#f59e0b','#4f46e5','#06b6d4','#16a34a','#ec4899'];
+  for(let i=0;i<n;i++){
+    const p=document.createElement('i');
+    p.style.left=Math.random()*100+'vw';
+    p.style.background=colors[i%colors.length];
+    p.style.animationDuration=(1.6+Math.random()*1.5)+'s';
+    p.style.animationDelay=(Math.random()*.35)+'s';
+    box.appendChild(p);
+    setTimeout(()=>p.remove(),3800);
+  }
+}
+
+/* ================= Statistik ================= */
+function median(a){ const s=[...a].sort((x,y)=>x-y), n=s.length; return n%2? s[(n-1)/2] : (s[n/2-1]+s[n/2])/2; }
+function stats(a){
+  const n=a.length, sum=a.reduce((p,c)=>p+c,0), mean=sum/n;
+  const ss=a.reduce((p,c)=>p+(c-mean)**2,0), variance=ss/n, sd=Math.sqrt(variance);
+  const s=[...a].sort((x,y)=>x-y), min=s[0], max=s[n-1];
+  const q1=median(s.slice(0,Math.floor(n/2))), q3=median(s.slice(Math.ceil(n/2)));
+  const iqr=q3-q1, lo=q1-1.5*iqr, hi=q3+1.5*iqr;
+  const out=[]; a.forEach((v,i)=>{ if(v<lo||v>hi) out.push(i); });
+  return {n,sum,mean,median:median(a),min,max,range:max-min,ss,variance,sd,q1,q3,out};
+}
+function niceMax(max){
+  const step = max<=20?5 : max<=50?10 : 20;
+  let y = Math.ceil(max*1.1/step)*step;
+  if(max<=100 && y>100) y=100;
+  return y;
+}
+
+/* ================= Grafik batang (SVG buatan sendiri) ================= */
+function chartBlock(scores,o={}){
+  const W=340,H=200,L=34,R=10,T=22,B=26, pw=W-L-R, ph=H-T-B, n=scores.length;
+  const yMax=o.yMax||niceMax(Math.max(...scores));
+  const tk = yMax<=20?5 : yMax<=50?10 : 20;
+  const sx=stats(scores), r=v=>+v.toFixed(1);
+  const Y=v=>T+ph-(v/yMax)*ph;
+  const label=o.label||'Data', unit=o.unit||'';
+  const slot=pw/n, bw=Math.min(slot*.62,40);
+  let g='';
+  for(let v=0; v<=yMax; v+=tk){
+    g+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${r(Y(v))}" y2="${r(Y(v))}"/><text class="tick" x="${L-6}" y="${r(Y(v)+4)}" text-anchor="end">${v}</text>`;
+  }
+  let bars='';
+  scores.forEach((v,i)=>{
+    const x=L+i*slot+(slot-bw)/2, y=Y(v), h=Math.max(T+ph-y,0), isOut=!!(o.outliers && sx.out.includes(i));
+    const lab=`${label} ${i+1}`;
+    bars+=`<g>
+      <rect class="bar${isOut?' out':''}" tabindex="0" x="${r(x)}" y="${r(y)}" width="${r(bw)}" height="${r(h)}" rx="5"
+        data-label="${lab}" data-v="${v}" data-unit="${unit}" data-out="${isOut?1:0}"><title>${lab}: ${v} ${unit}</title></rect>
+      <text class="val${isOut?' out':''}" x="${r(x+bw/2)}" y="${r(y-5)}" text-anchor="middle">${v}</text>
+      <text class="xl" x="${r(x+bw/2)}" y="${H-8}" text-anchor="middle">${label[0]}${i+1}</text>
+    </g>`;
+  });
+  let lines='', lg='';
+  if(o.mean){
+    lines+=`<line class="mline" x1="${L}" x2="${W-R}" y1="${r(Y(sx.mean))}" y2="${r(Y(sx.mean))}"/>`;
+    lg+=`<span class="lg"><i class="ln"></i>Rata-rata ${fmt(sx.mean,2)}</span>`;
+  }
+  if(o.median){
+    lines+=`<line class="mdline" x1="${L}" x2="${W-R}" y1="${r(Y(sx.median))}" y2="${r(Y(sx.median))}"/>`;
+    lg+=`<span class="lg"><i class="ln med"></i>Median ${fmt(sx.median,2)}</span>`;
+  }
+  if(o.outliers && sx.out.length) lg+=`<span class="lg"><i class="dot"></i>Angka ekstrem</span>`;
+  return `<div class="chart-wrap">
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik batang ${n} data, rata-rata ${fmt(sx.mean,1)}">${g}${bars}${lines}</svg>
+    <div class="legend">${lg}</div>
+    <div class="readout">👆 Arahkan kursor atau ketuk batang untuk melihat nilainya.</div>
+  </div>`;
+}
+function showBar(bar){
+  const wrap=bar.closest('.chart-wrap'); if(!wrap) return;
+  wrap.querySelectorAll('.bar.active').forEach(b=>b.classList.remove('active'));
+  bar.classList.add('active');
+  const d=bar.dataset;
+  $('.readout',wrap).innerHTML=`${d.label} → <b>${d.v}</b> ${d.unit}`+(d.out==='1'?' ⚠️ <b class="red">angka ekstrem!</b>':'');
+}
+['mouseover','focusin'].forEach(ev=>document.addEventListener(ev,e=>{
+  const b=e.target.closest && e.target.closest('.bar'); if(b) showBar(b);
+}));
+
+function statsPanel(sx,scores,label){
+  const ex = sx.out.length ? sx.out.map(i=>`<b class="red">${scores[i]}</b> (${label} ${i+1})`).join(', ') : 'Tidak ada';
+  return `<dl class="stats">
+    <div><dt>Rata-rata (x̄)</dt><dd>${fmt(sx.mean,2)}</dd></div>
+    <div><dt>Median (nilai tengah)</dt><dd>${fmt(sx.median,2)}</dd></div>
+    <div><dt>Terendah – tertinggi</dt><dd>${sx.min} – ${sx.max}</dd></div>
+    <div><dt>Rentang</dt><dd>${fmt(sx.range,2)}</dd></div>
+    <div><dt>Simpangan baku (s)</dt><dd>${fmt(sx.sd,2)}</dd></div>
+    <div><dt>Angka ekstrem</dt><dd style="font-size:14px">${ex}</dd></div>
+  </dl>`;
+}
+
+/* ================= Data Misi ================= */
+const STAGES=[
+ { babak:1, babakTitle:'Si Paling Konsisten', sub:1, subTotal:1,
+   title:'Misi 1 — Cari yang Paling Konsisten', label:'Sesi', unit:'nilai', showMedian:false,
+   briefing:'Tim basket sekolah kita akan tampil di turnamen antar-SMA. Ada 3 pemain trial, dan ketiganya <b>sama-sama punya rata-rata 79</b> dalam 5 sesi penilaian. Sekilas mereka terlihat kembar, tapi data punya cerita lain.',
+   task:'Pilih pemain yang paling konsisten (paling stabil performanya).',
+   lesson:'Rata-rata yang sama <b>tidak</b> berarti kualitas yang sama. Rentang dan simpangan baku menceritakan sisi konsistensi yang tidak terlihat dari rata-rata.',
+   cands:[
+    {name:'Citra', role:'Shooting Guard · gaya "on fire"', scores:[60,95,70,98,72], pts:10,
+     note:'Rata-ratanya memang 79, tapi nilainya loncat dari 60 sampai 98. Rentang 38 dan simpangan baku ≈ 14,9 menandakan performa yang sulit ditebak. Hebat saat panas, rapuh saat dingin.'},
+    {name:'Bima', role:'Point Guard · tenang & rapi', scores:[78,80,77,79,81], pts:100,
+     note:'Nilainya selalu di kisaran 77–81. Rentang hanya 4 dan simpangan baku ≈ 1,4, jadi dialah yang paling stabil dan paling bisa diprediksi. Pilihan tepat untuk konsistensi!'},
+    {name:'Dewa', role:'Small Forward · serba bisa', scores:[74,84,76,82,79], pts:50,
+     note:'Cukup stabil (rentang 10, simpangan baku ≈ 3,7), tapi masih kalah stabil dibanding Bima. Pilihan masuk akal, belum yang terbaik.'}
+   ]},
+ { babak:2, babakTitle:'Aman atau Berani?', sub:1, subTotal:2,
+   title:'Misi 2A — Amankan Keunggulan', label:'Laga', unit:'poin', showMedian:false,
+   briefing:'Final turnamen! Tim kita <b>unggul tipis</b> dan ritme harus dijaga. Kita butuh pemain yang hampir pasti menyumbang <b>sedikitnya 15 poin per laga</b>. Ketiga kandidat rata-ratanya sama, yaitu 16,2 poin dari 5 laga uji coba.',
+   task:'Pilih pemain yang paling aman untuk mempertahankan keunggulan.',
+   lesson:'Kalau tujuanmu <b>menjaga hasil</b>, pilih data yang stabil. Simpangan baku kecil artinya risiko kecil.',
+   cands:[
+    {name:'Fajar', role:'Forward · pemain "all-in"', scores:[5,30,8,28,10], pts:10,
+     note:'Tiga dari lima laganya di bawah 15 poin, walau sesekali meledak sampai 28–30. Untuk mengamankan keunggulan, ini terlalu berjudi.'},
+    {name:'Eka', role:'Guard · mesin yang tenang', scores:[16,17,15,16,17], pts:100,
+     note:'Semua laganya di kisaran 15–17 poin, tidak pernah di bawah target. Saat butuh kepastian, kestabilan adalah raja.'},
+    {name:'Gita', role:'Wing · cukup fluktuatif', scores:[14,18,12,20,17], pts:40,
+     note:'Rata-ratanya sama, tapi dua dari lima laga ada di bawah 15 poin. Lumayan, namun risikonya masih terasa.'}
+   ]},
+ { babak:2, babakTitle:'Aman atau Berani?', sub:2, subTotal:2,
+   title:'Misi 2B — Kejar Ketertinggalan', label:'Laga', unit:'poin', showMedian:false,
+   briefing:'Skenario berubah! Kini kita <b>tertinggal jauh</b> di laga penentuan. Satu-satunya jalan menang adalah punya pemain yang bisa mencetak <b>28 poin atau lebih</b> dalam satu laga. Ketiga kandidat sama-sama rata-rata 17 poin.',
+   task:'Pilih pemain yang punya peluang "meledak" paling besar.',
+   lesson:'Tidak ada pilihan terbaik untuk <b>semua</b> situasi. Butuh aman → pilih stabil. Butuh terobosan → berani menerima risiko.',
+   cands:[
+    {name:'Indra', role:'Guard · sangat disiplin', scores:[17,18,16,17,17], pts:20,
+     note:'Sangat stabil (16–18 poin), tetapi tidak pernah mendekati 28. Di situasi ini, kestabilan justru jadi batas. Stabil bukan selalu yang terbaik.'},
+    {name:'Joko', role:'Forward · si peledak', scores:[6,32,9,30,8], pts:100,
+     note:'Dua dari lima laga ia mencetak 30 dan 32 poin! Simpangan baku besar (≈ 11,5) berarti risiko tinggi, tapi di situlah potensi ledakannya. Saat harus mengejar, risiko layak diambil.'},
+    {name:'Kiki', role:'Wing · naik-turun sedang', scores:[12,22,15,21,15], pts:40,
+     note:'Skor tertingginya hanya 22, masih jauh dari target 28. Lebih fluktuatif dari Indra, tapi belum cukup meledak.'}
+   ]},
+ { babak:3, babakTitle:'Awas, Rata-rata Bisa Menipu!', sub:1, subTotal:2,
+   title:'Misi 3A — Bongkar Jebakan Rata-rata', label:'Laga', unit:'poin', showMedian:true,
+   briefing:'Sebuah majalah olahraga menobatkan <b>Oscar</b> sebagai "pemain dengan rata-rata tertinggi". Kepala sekolah sudah siap menandatangani kontraknya! Sebelum terlambat, bongkar dulu datanya. Ini data 6 laga terakhir ketiga kandidat.',
+   task:'Pilih pemain yang kemampuan sehari-harinya paling bisa diandalkan.',
+   lesson:'Satu <b>outlier</b> bisa menarik rata-rata. Bandingkan dengan <b>median</b> dan lihat grafiknya: kalau jaraknya jauh, curigai angka ekstrem.',
+   cands:[
+    {name:'Oscar', role:'Striker · sang "rata-rata tertinggi"', scores:[4,5,3,4,5,39], pts:10,
+     note:'Rata-ratanya 10 memang tertinggi, tapi itu hanya karena satu laga meledak 39 poin (outlier). Lima laga lainnya cuma 3–5 poin dan median-nya hanya 4,5. Rata-ratanya menipu!'},
+    {name:'Nanda', role:'Forward · pekerja senyap', scores:[9,10,9,11,10,9], pts:100,
+     note:'Rata-ratanya (≈ 9,7) sedikit di bawah Oscar, tapi hampir semua laganya 9–11 poin. Tidak ada angka ekstrem, jadi rata-ratanya benar-benar mewakili kemampuannya.'},
+    {name:'Rudi', role:'Guard · jujur apa adanya', scores:[6,7,6,7,6,7], pts:30,
+     note:'Datanya stabil dan jujur, tapi kemampuan tipikalnya (≈ 6,5 poin) masih di bawah Nanda.'}
+   ]},
+ { babak:3, babakTitle:'Awas, Rata-rata Bisa Menipu!', sub:2, subTotal:2,
+   title:'Misi 3B — Korban Angka Ekstrem', label:'Laga', unit:'poin', showMedian:true,
+   briefing:'Sekarang kebalikannya! Angka ekstrem juga bisa menarik rata-rata <b>ke bawah</b> dan membuat pemain bagus tampak biasa. Di laga ke-6, <b>Putri hanya main 3 menit karena cedera ringan</b>. Padahal di final nanti semua pemain dalam kondisi fit.',
+   task:'Pilih pemain dengan kemampuan tipikal terbaik saat kondisi fit.',
+   lesson:'Jangan langsung membuang outlier. <b>Cari penyebabnya</b>: kalau ada alasan jelas (misalnya cedera), analisis data tanpa outlier itu atau laporkan keduanya.',
+   cands:[
+    {name:'Qori', role:'Forward · mesin konsisten', scores:[12,13,12,13,12,13], pts:40,
+     note:'Rata-rata tertinggi (12,5) dan stabil, tapi kemampuan tipikalnya (12–13 poin) masih di bawah Putri saat fit. Kamu terkecoh karena hanya melihat rata-rata.'},
+    {name:'Putri', role:'Guard · korban cedera', scores:[14,15,14,15,14,2], pts:100,
+     note:'Rata-ratanya (≈ 12,3) kalah tipis dari Qori karena satu laga ekstrem (2 poin) saat cedera. Lima laga lainnya 14–15 poin, median 14. Saat fit, dialah yang terbaik!'},
+    {name:'Reza', role:'Wing · stabil tapi rendah', scores:[10,11,10,11,10,12], pts:10,
+     note:'Stabil, tetapi level poinnya paling rendah di antara ketiganya.'}
+   ]}
+];
+STAGES.forEach(s=>{ s.yMax=niceMax(Math.max(...s.cands.flatMap(c=>c.scores))); });
+const MAX=STAGES.reduce((a,s)=>a+Math.max(...s.cands.map(c=>c.pts)),0);
+
+const REFLECT_Q=[
+ 'Dengan kata-katamu sendiri: mengapa dua pemain yang rata-ratanya sama belum tentu sama bagusnya? Beri contoh dari misi tadi.',
+ 'Kapan kamu memilih kandidat yang stabil, dan kapan kamu berani memilih yang berpotensi "meledak"? Jelaskan alasanmu.',
+ 'Bagaimana angka ekstrem bisa membuat rata-rata menipu? Apa yang akan kamu lakukan kalau menemukannya pada data nyata?'
+];
+
+function verdictOf(p){
+  if(p>=100) return {cls:'good',icon:'✅',title:'Tepat sekali!'};
+  if(p>=30)  return {cls:'mid', icon:'🤔',title:'Lumayan, tapi belum pas'};
+  return {cls:'bad',icon:'⚠️',title:'Kurang pas, hati-hati jebakan!'};
+}
+function rankOf(score){
+  const p=score/MAX;
+  if(p>=.9) return {e:'🏆',t:'Master Data Scout',m:'Luar biasa! Kamu tidak gampang tertipu rata-rata, tahu kapan harus main aman dan kapan harus berani, serta jeli membaca angka ekstrem. Klub mana pun pasti rebutan agen data sepertimu!'};
+  if(p>=.7) return {e:'🥇',t:'Senior Data Scout',m:'Keren banget! Insting datamu sudah tajam. Tinggal asah sedikit lagi di bagian yang masih meleset, dan gelar Master ada di tanganmu.'};
+  if(p>=.5) return {e:'🥈',t:'Data Scout Andal',m:'Bagus! Kamu sudah paham dasar-dasarnya. Coba main lagi dan biasakan melihat simpangan baku serta median sebelum memilih.'};
+  if(p>=.3) return {e:'🥉',t:'Junior Data Scout',m:'Awal yang baik! Rata-rata saja belum cukup, lihat juga penyebaran dan angka ekstrem. Baca Buku Saku lalu tantang dirimu sekali lagi!'};
+  return {e:'🌱',t:'Trainee Scout',m:'Jangan menyerah! Semua scout hebat pernah tertipu angka. Pelajari Buku Saku dan tutorial, lalu coba lagi. Kamu pasti naik level!'};
+}
+
+/* ================= State ================= */
+function freshState(){ return {started:false,stage:0,an:{},chosen:null,score:0,results:[],finished:false}; }
+let S=freshState(), lastScore=0;
+
+/* ================= HUD ================= */
+function babakState(b){
+  const total=STAGES.filter(s=>s.babak===b).length, done=S.results.filter(r=>r.babak===b).length;
+  if(done===total) return 'done';
+  if(S.started && !S.finished && STAGES[S.stage].babak===b) return 'now';
+  return 'todo';
+}
+function updateHUD(){
+  const pct=Math.round(S.results.length/STAGES.length*100);
+  const phase=S.finished?'Selesai 🎉':S.started?`Babak ${STAGES[S.stage].babak} dari 3`:'Belum mulai';
+  const steps=[1,2,3].map(b=>{const st=babakState(b);return `<div class="step ${st}"><span>${st==='done'?'✓':b}</span><small>Babak ${b}</small></div>`;}).join('');
+  $('#statusCard').innerHTML=`
+    <div class="status-top">
+      <div><small>Skor Agen</small><b class="score-num" id="scoreNum">${S.score}<span> / ${MAX}</span></b></div>
+      <div class="phase">${phase}</div>
+    </div>
+    <div class="steps">${steps}</div>
+    <div class="pbar"><i style="width:${pct}%"></i></div>
+    <p class="pnote">Misi selesai: ${S.results.length} dari ${STAGES.length}</p>`;
+  $('#hud').innerHTML=`<div class="hud-in"><span class="brand">🎯 DATA SCOUT</span><span class="mid">${phase}</span><span class="sc">⭐ ${S.score} / ${MAX}</span></div><div class="hud-bar"><i style="width:${pct}%"></i></div>`;
+  if(S.score!==lastScore){ const el=$('#scoreNum'); if(el){ el.classList.add('bump'); } lastScore=S.score; }
+}
+new IntersectionObserver(es=>{ $('#hud').classList.toggle('show',!es[0].isIntersecting); },{threshold:0}).observe($('#top'));
+
+/* ================= Arena ================= */
+function candCard(st,ci){
+  const c=st.cands[ci], done=S.chosen!==null, an=done||!!S.an[ci], sx=stats(c.scores);
+  const cls=['cand'];
+  if(done){ cls.push(ci===S.chosen?'chosen':'dim'); if(c.pts===100) cls.push('best'); }
+  const bcls=c.pts===100?'good':c.pts>=30?'mid':'bad';
+  return `<article class="${cls.join(' ')}">
+    ${done?`<div class="badge ${bcls}">${c.pts===100?'👑 ':''}+${c.pts}</div>`:''}
+    <div class="cand-head"><div class="avatar" style="background:${AV[ci%AV.length]}">${c.name[0]}</div><div><h4>${c.name}</h4><p>${c.role}</p></div></div>
+    ${chartBlock(c.scores,{yMax:st.yMax,mean:an,median:an&&st.showMedian,outliers:an,label:st.label,unit:st.unit})}
+    ${an?statsPanel(sx,c.scores,st.label):`<div class="stats-hint">🔍 Tekan <b>Analisis</b> untuk membuka angka-angkanya.</div>`}
+    ${done?'':`<div class="cand-actions">
+      <button class="btn small ghost" data-action="analyze" data-i="${ci}">${an?'🙈 Tutup analisis':'🔍 Analisis'}</button>
+      <button class="btn small primary" data-action="choose" data-i="${ci}">✅ Pilih ${c.name}</button></div>`}
+  </article>`;
+}
+function renderArena(anim){
+  const el=$('#arenaBody');
+  if(!S.started){
+    el.innerHTML=`<div class="card arena-intro">
+      <h3>🕵️ Siap jadi Data Scout?</h3>
+      <p class="muted">Coach Arga sudah menunggu. Kamu akan melewati 3 babak, berisi 5 misi pemilihan kandidat.</p>
+      <div class="babak-chips"><span>Babak 1 · Si Paling Konsisten</span><span>Babak 2 · Aman atau Berani?</span><span>Babak 3 · Awas, Rata-rata Bisa Menipu!</span></div>
+      <button class="btn primary" data-action="startGame">🚀 Mulai Babak 1</button>
+    </div>`;
+    return;
+  }
+  if(S.finished){
+    el.innerHTML=`<div class="card arena-intro fade-in">
+      <h3>🎉 Semua babak selesai!</h3>
+      <p class="muted">Skor akhirmu <b>${S.score}</b> dari ${MAX}. Lanjut isi refleksi dan lihat gelar agenmu.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn primary" data-action="goReflect">✍️ Ke Refleksi</button>
+        <button class="btn ghost" data-action="replay">🔁 Main Lagi</button>
+      </div></div>`;
+    return;
+  }
+  const st=STAGES[S.stage], done=S.chosen!==null;
+  let fb='';
+  if(done){
+    const c=st.cands[S.chosen], v=verdictOf(c.pts), best=st.cands.find(x=>x.pts===100);
+    const last=S.stage===STAGES.length-1;
+    fb=`<div class="feedback ${v.cls}" id="fb">
+      <h4>${v.icon} ${v.title} <span class="pts">+${c.pts} poin</span></h4>
+      <p style="margin-top:8px"><b>Kamu memilih ${c.name}.</b> ${c.note}</p>
+      ${c.pts<100?`<p><b>Yang paling pas: ${best.name}.</b> ${best.note}</p>`:''}
+      <div class="lesson">💡 <b>Kunci pembelajaran:</b> ${st.lesson}</div>
+      <button class="btn primary" data-action="next">${last?'🏁 Selesai, Lihat Refleksi':'Lanjut ke Misi Berikutnya →'}</button>
+    </div>`;
+  }
+  el.innerHTML=`<div class="${anim?'fade-in':''}">
+    <div class="stage-head"><span class="pill">Babak ${st.babak}</span><h3>${st.babakTitle}</h3></div>
+    <p class="muted" style="margin:4px 0 0">${st.title}${st.subTotal>1?` (misi ${st.sub} dari ${st.subTotal} di babak ini)`:''}</p>
+    <div class="coach">
+      <div class="coach-av" aria-hidden="true">🧑‍🏫</div>
+      <div class="bubble"><b class="nm">Coach Arga:</b>
+        <p style="margin:4px 0 0">${st.briefing}</p>
+        <p class="task">🎯 Tugasmu: ${st.task}</p></div>
+    </div>
+    ${done?'':`<div class="toolbar"><button class="btn small teal" data-action="analyzeAll">🔍 Analisis semua kandidat</button><span class="hint">Tips: jangan terburu-buru, data selalu punya cerita!</span></div>`}
+    <div class="cands">${st.cands.map((_,i)=>candCard(st,i)).join('')}</div>
+    ${fb}
+  </div>`;
+}
+
+function startGame(){
+  if(!S.started){ S.started=true; S.stage=0; S.an={}; S.chosen=null; }
+  renderArena(true); updateHUD(); go('arena');
+}
+function choose(i){
+  if(S.chosen!==null) return;
+  const st=STAGES[S.stage], c=st.cands[i];
+  S.chosen=i; S.score+=c.pts;
+  S.results.push({babak:st.babak,title:st.title,pick:c.name,pts:c.pts,best:st.cands.find(x=>x.pts===100).name});
+  updateHUD(); renderArena(false);
+  if(c.pts===100) confetti(26);
+  const fb=$('#fb'); if(fb) fb.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function next(){
+  if(S.stage<STAGES.length-1){
+    S.stage++; S.chosen=null; S.an={};
+    updateHUD(); renderArena(true); go('arena');
+  } else {
+    S.finished=true; updateHUD(); renderArena(true);
+    unlockEnd(); go('refleksi');
+    if(S.score/MAX>=.5) confetti(70);
+  }
+}
+
+/* ================= Tutorial ================= */
+const TA=[70,72,68,71,69], TB=[50,90,55,85,70];
+let T={open:0};
+function renderTutorial(){
+  const sa=stats(TA), sb=stats(TB), y=niceMax(Math.max(...TA,...TB)), show=T.open>=1;
+  const card=(name,role,sc,i)=>`<article class="cand"><div class="cand-head"><div class="avatar" style="background:${AV[i]}">${name[0]}</div><div><h4>${name}</h4><p>${role}</p></div></div>${chartBlock(sc,{yMax:y,mean:show,label:'Laga',unit:'poin'})}</article>`;
+  const dev=(a,s)=>a.map(x=>{const d=x-s.mean;return (d>0?'+':'')+fmt(d,2);}).join(', ');
+  const sq =(a,s)=>a.map(x=>fmt((x-s.mean)**2,2)).join(', ');
+  const steps=[
+   {t:'Hitung rata-rata keduanya', h:`<p>Jumlahkan semua skor, lalu bagi dengan banyaknya laga (5).</p>
+     <div class="calc"><p><b>Raka:</b> (${TA.join(' + ')}) ÷ 5 = ${sa.sum} ÷ 5 = <b>${fmt(sa.mean)}</b></p>
+     <p><b>Sinta:</b> (${TB.join(' + ')}) ÷ 5 = ${sb.sum} ÷ 5 = <b>${fmt(sb.mean)}</b></p></div>
+     <p>Hasilnya <b>kembar</b>! Garis putus-putus kuning di grafik menunjukkan rata-rata. Kalau berhenti di sini, kita akan bilang keduanya sama bagus. Tapi benarkah?</p>`},
+   {t:'Baca bentuk grafiknya', h:`<p>Perhatikan batang-batangnya (coba arahkan kursor atau ketuk tiap batang):</p>
+     <ul><li><b>Raka</b>: batangnya rapat dan nyaris sejajar dengan garis rata-rata.</li>
+     <li><b>Sinta</b>: batangnya naik-turun, ada yang jauh di atas dan ada yang jauh di bawah garis.</li></ul>
+     <p>Inilah tanda <b>penyebaran data</b> yang berbeda. Sekarang kita ukur dengan angka.</p>`},
+   {t:'Ukur penyebarannya (rentang & simpangan baku)', h:`<p>Rentang = terbesar − terkecil. Simpangan baku: cari selisih tiap data ke rata-rata, kuadratkan, rata-ratakan, lalu akarkan.</p>
+     <div class="two">
+      <div class="calc"><h5>Raka</h5>
+        <p>Rentang: ${sa.max} − ${sa.min} = <b>${fmt(sa.range)}</b></p>
+        <p>Selisih (xᵢ − x̄): ${dev(TA,sa)}</p>
+        <p>Kuadrat: ${sq(TA,sa)} → jumlah = ${fmt(sa.ss,2)}</p>
+        <p>Ragam = ${fmt(sa.ss,2)} ÷ 5 = ${fmt(sa.variance,2)} → s = √${fmt(sa.variance,2)} ≈ <b>${fmt(sa.sd,2)}</b></p></div>
+      <div class="calc"><h5>Sinta</h5>
+        <p>Rentang: ${sb.max} − ${sb.min} = <b>${fmt(sb.range)}</b></p>
+        <p>Selisih (xᵢ − x̄): ${dev(TB,sb)}</p>
+        <p>Kuadrat: ${sq(TB,sb)} → jumlah = ${fmt(sb.ss,2)}</p>
+        <p>Ragam = ${fmt(sb.ss,2)} ÷ 5 = ${fmt(sb.variance,2)} → s = √${fmt(sb.variance,2)} ≈ <b>${fmt(sb.sd,2)}</b></p></div>
+     </div>
+     <p>Simpangan baku Sinta kira-kira <b>${fmt(sb.sd/sa.sd,0)} kali lebih besar</b>. Artinya Sinta jauh lebih tidak stabil.</p>`},
+   {t:'Putuskan sesuai kebutuhan', h:`<p>Jadi siapa yang lebih baik? <b>Tergantung situasinya!</b></p>
+     <div class="two">
+       <div class="calc"><h5>🛡️ Butuh kepastian?</h5><p>Pilih <b>Raka</b>. Hampir pasti mencetak sekitar 70 poin (rentang ${fmt(sa.range)}).</p></div>
+       <div class="calc"><h5>🚀 Butuh ledakan?</h5><p>Pilih <b>Sinta</b>. Ia pernah mencetak ${sb.max} poin, tapi juga pernah hanya ${sb.min}. Risikonya besar.</p></div>
+     </div>
+     <div class="callout">Rumus Data Scout: <b>① cek rata-rata → ② cek penyebaran → ③ cek angka ekstrem</b>, lalu putuskan sesuai tujuan.</div>`}
+  ];
+  const list=steps.map((s,i)=>{
+    const open=i<T.open;
+    return `<div class="tstep ${open?'open':'locked'}" id="tstep${i}"><div class="tnum">${open?i+1:'🔒'}</div><div><h4>Langkah ${i+1}: ${s.t}</h4>${open?`<div class="tbody">${s.h}</div>`:`<div class="tbody muted">Tekan tombol di bawah untuk membuka langkah ini.</div>`}</div></div>`;
+  }).join('');
+  $('#tutorialBody').innerHTML=`
+    <div class="two">${card('Raka','Guard · gaya konsisten',TA,0)}${card('Sinta','Forward · gaya spontan',TB,1)}</div>
+    <div class="tsteps">${list}</div>
+    <div class="tactions">
+      <button class="btn primary" data-action="tutNext" ${T.open>=steps.length?'disabled':''}>${T.open>=steps.length?'Semua langkah terbuka ✓':`Buka Langkah ${T.open+1} ▸`}</button>
+      ${T.open>0?`<button class="btn ghost" data-action="tutReset">↺ Ulangi Tutorial</button>`:''}
+      <button class="btn teal" data-action="startGame">🎮 Aku Siap Main!</button>
+    </div>`;
+}
+function tutNext(){
+  if(T.open>=4) return;
+  T.open++; renderTutorial();
+  const el=$('#tstep'+(T.open-1)); if(el) el.scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+/* ================= Mini Lab ================= */
+function renderLab(){
+  const x=+$('#labSlider').value, d=[8,9,8,10,9,x], s=stats(d);
+  $('#labVal').textContent=x;
+  $('#labMean').textContent=fmt(s.mean,2);
+  $('#labMed').textContent=fmt(s.median,2);
+  $('#labChart').innerHTML=chartBlock(d,{yMax:60,mean:true,median:true,outliers:true,label:'Data',unit:''});
+  const diff=s.mean-s.median;
+  $('#labMsg').innerHTML = Math.abs(diff)<1.5
+    ? '✅ Datanya wajar: rata-rata dan median hampir sama, jadi rata-rata cukup mewakili.'
+    : (diff>0
+      ? `🚨 Rata-rata terseret <b>naik</b> sampai ${fmt(s.mean,1)}, padahal median tetap ${fmt(s.median,1)}. Itu ulah angka ekstrem!`
+      : `🚨 Rata-rata terseret <b>turun</b> sampai ${fmt(s.mean,1)}, padahal median tetap ${fmt(s.median,1)}. Itu ulah angka ekstrem!`);
+}
+
+/* ================= Refleksi & Ringkasan ================= */
+function unlockEnd(){
+  $('#reflectLock').hidden=true; $('#reflectBody').hidden=false;
+  $('#summaryLock').hidden=true; $('#summaryBody').hidden=false;
+  renderSummary();
+}
+function renderSummary(){
+  const rk=rankOf(S.score), C=2*Math.PI*52, pct=S.score/MAX;
+  const recap=S.results.map(r=>{const v=verdictOf(r.pts);return `<div><span>${r.title}<br><small class="muted">Pilihanmu: <b>${r.pick}</b>${r.pts<100?` · Terbaik: ${r.best}`:''}</small></span><em class="${v.cls}">+${r.pts}</em></div>`;}).join('');
+  $('#summaryBody').innerHTML=`<div class="final fade-in">
+    <div class="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52" fill="none" stroke-width="12"/><circle class="fg" id="ringFg" cx="60" cy="60" r="52" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}"/></svg>
+      <div class="mid"><div><b>${S.score}</b><span>dari ${MAX}</span></div></div></div>
+    <div>
+      <div style="font-size:40px;line-height:1">${rk.e}</div>
+      <div class="rank">${rk.t}</div>
+      <p class="muted" style="margin-top:6px">${rk.m}</p>
+    </div></div>
+    <h4 style="margin-top:22px">📊 Rekap Misi</h4>
+    <div class="recap">${recap}</div>
+    <h4>🔑 3 Hal yang Wajib Diingat</h4>
+    <ol class="keys">
+      <li>Rata-rata yang sama belum tentu kualitas yang sama, selalu cek <b>penyebarannya</b>.</li>
+      <li>Butuh aman → pilih data <b>stabil</b>. Butuh terobosan → terima <b>risiko</b>.</li>
+      <li>Angka ekstrem bisa membuat rata-rata menipu, bandingkan dengan <b>median</b> dan cari tahu penyebabnya.</li>
+    </ol>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn primary" data-action="replay">🔁 Main Lagi</button>
+      <button class="btn ghost" data-action="goReflect">✍️ Kembali ke Refleksi</button>
+    </div>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ const f=$('#ringFg'); if(f) f.style.strokeDashoffset=(C*(1-pct)).toFixed(1); }));
+}
+function buildSummaryText(){
+  const rk=rankOf(S.score), name=($('#agentName').value||'').trim();
+  const L=[];
+  L.push('DATA SCOUT: Misi Pencari Bakat');
+  L.push('Dibuat oleh Davin Sabian · Matematika Wajib Kelas XII – Statistika');
+  L.push('Tanggal: '+new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}));
+  L.push('');
+  L.push('Nama Agen: '+(name||'-'));
+  L.push(`Skor Akhir: ${S.score} / ${MAX}`);
+  L.push('Gelar: '+rk.t);
+  L.push('');
+  L.push('HASIL MISI');
+  S.results.forEach((r,i)=>L.push(`${i+1}. ${r.title}: memilih ${r.pick} (+${r.pts})`+(r.pts<100?` — pilihan terbaik: ${r.best}`:'')));
+  L.push('');
+  L.push('REFLEKSI');
+  REFLECT_Q.forEach((q,i)=>{ L.push(`${i+1}) ${q}`); L.push('Jawaban: '+(($('#r'+(i+1)).value||'').trim()||'(belum diisi)')); L.push(''); });
+  return L.join('\n');
+}
+function hasAnswer(){ return [1,2,3].some(i=>($('#r'+i).value||'').trim().length>0); }
+async function copySummary(){
+  if(!hasAnswer()){ toast('Isi dulu minimal satu jawaban refleksi ya ✍️'); return; }
+  const t=buildSummaryText(); let ok=false;
+  try{ await navigator.clipboard.writeText(t); ok=true; }
+  catch(e){
+    const ta=document.createElement('textarea'); ta.value=t; ta.style.cssText='position:fixed;opacity:0;top:0;left:0';
+    document.body.appendChild(ta); ta.select();
+    try{ ok=document.execCommand('copy'); }catch(_){ ok=false; }
+    ta.remove();
+  }
+  toast(ok?'Ringkasan berhasil disalin! 📋':'Gagal menyalin. Coba unduh sebagai file teks.');
+}
+function downloadSummary(){
+  if(!hasAnswer()){ toast('Isi dulu minimal satu jawaban refleksi ya ✍️'); return; }
+  const blob=new Blob([buildSummaryText()],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='refleksi-data-scout.txt';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  toast('File refleksi diunduh! ⬇️');
+}
+function replay(){
+  S=freshState(); lastScore=0;
+  ['agentName','r1','r2','r3'].forEach(id=>{ $('#'+id).value=''; });
+  ['c1','c2','c3'].forEach(id=>{ $('#'+id).textContent='0 karakter'; });
+  $('#reflectLock').hidden=false; $('#reflectBody').hidden=true;
+  $('#summaryLock').hidden=false; $('#summaryBody').hidden=true;
+  S.started=true;
+  updateHUD(); renderArena(true); go('arena');
+  toast('Misi baru dimulai. Semangat, Agen! 🚀');
+}
+
+/* ================= Event handling ================= */
+document.addEventListener('click',e=>{
+  const bar=e.target.closest('.bar'); if(bar) showBar(bar);
+  const b=e.target.closest('[data-action]'); if(!b) return;
+  const i=+b.dataset.i;
+  switch(b.dataset.action){
+    case 'startGame': startGame(); break;
+    case 'analyze': S.an[i]=!S.an[i]; renderArena(false); break;
+    case 'analyzeAll': STAGES[S.stage].cands.forEach((_,k)=>S.an[k]=true); renderArena(false); break;
+    case 'choose': choose(i); break;
+    case 'next': next(); break;
+    case 'tutNext': tutNext(); break;
+    case 'tutReset': T.open=0; renderTutorial(); break;
+    case 'copySummary': copySummary(); break;
+    case 'downloadSummary': downloadSummary(); break;
+    case 'replay': replay(); break;
+    case 'goArena': go('arena'); break;
+    case 'goReflect': go('refleksi'); break;
+  }
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='labSlider') renderLab();
+  if(t.dataset && t.dataset.count){ $('#'+t.dataset.count).textContent=t.value.length+' karakter'; }
+});
+
+/* ================= Inisialisasi ================= */
+updateHUD(); renderTutorial(); renderArena(false); renderLab();
+})();
+</script>
+</body>
+</html>
